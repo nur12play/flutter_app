@@ -1,261 +1,363 @@
 import 'package:flutter/material.dart';
 
-void main() => runApp(const MyApp());
+void main() {
+  runApp(MyApp());
+}
 
-class Recipe {
-  final String title;
-  final String subtitle;
-  final String imageUrl;
-  final String description;
-  final String category;
+class FoodItem {
+  String name;
+  String subtitle;
+  String image;
+  String description;
+  double price;
 
-  const Recipe({
-    required this.title,
+  FoodItem({
+    required this.name,
     required this.subtitle,
-    required this.imageUrl,
+    required this.image,
     required this.description,
-    required this.category,
+    required this.price,
   });
 }
 
-class Category {
-  final String name;
-  final IconData icon;
-
-  const Category(this.name, this.icon);
-}
-
-const categories = [
-  Category('All', Icons.apps),
-  Category('Fast Food', Icons.fastfood),
-  Category('Healthy', Icons.eco),
-  Category('Dessert', Icons.cake),
-  Category('Drinks', Icons.local_drink),
-  Category('Salads', Icons.restaurant),
-];
-
-const recipes = [
-  Recipe(
-    title: 'Burger',
+List<FoodItem> menuItems = [
+  FoodItem(
+    name: 'Burger',
     subtitle: 'Juicy beef burger',
-    imageUrl:
+    image:
         'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800',
-    description:
-        'Burger is a popular fast-food meal with beef, vegetables and a soft bun.',
-    category: 'Fast Food',
+    description: 'Burger with beef, cheese and vegetables.',
+    price: 5.99,
   ),
-  Recipe(
-    title: 'Pizza',
-    subtitle: 'Hot pizza with pepperoni',
-    imageUrl:
+  FoodItem(
+    name: 'Pizza',
+    subtitle: 'Pepperoni pizza',
+    image:
         'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800',
-    description:
-        'Pizza is one of the most famous dishes in the world with cheese and pepperoni.',
-    category: 'Fast Food',
+    description: 'Hot pizza with cheese and pepperoni.',
+    price: 7.49,
   ),
-  Recipe(
-    title: 'Pasta',
-    subtitle: 'Creamy pasta with cheese',
-    imageUrl:
+  FoodItem(
+    name: 'Pasta',
+    subtitle: 'Creamy pasta',
+    image:
         'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800',
-    description:
-        'Pasta is a classic creamy dish loved by many people.',
-    category: 'Fast Food',
+    description: 'Soft creamy pasta with cheese.',
+    price: 6.25,
   ),
-  Recipe(
-    title: 'Salad',
-    subtitle: 'Fresh vegetable salad',
-    imageUrl:
+  FoodItem(
+    name: 'Salad',
+    subtitle: 'Fresh salad',
+    image:
         'https://images.unsplash.com/photo-1546793665-c74683f339c1?w=800',
-    description:
-        'Salad is a fresh and healthy choice, perfect for a light meal.',
-    category: 'Salads',
+    description: 'Healthy vegetable salad.',
+    price: 4.50,
   ),
-  Recipe(
-    title: 'Cake',
-    subtitle: 'Soft chocolate dessert',
-    imageUrl:
+  FoodItem(
+    name: 'Cake',
+    subtitle: 'Chocolate cake',
+    image:
         'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800',
-    description:
-        'Cake is a sweet dessert that goes well with tea or coffee.',
-    category: 'Dessert',
+    description: 'Sweet chocolate dessert.',
+    price: 3.99,
   ),
-  Recipe(
-    title: 'Orange Juice',
-    subtitle: 'Fresh cold drink',
-    imageUrl:
+  FoodItem(
+    name: 'Orange Juice',
+    subtitle: 'Cold drink',
+    image:
         'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=800',
-    description:
-        'Orange juice is a refreshing drink full of vitamins.',
-    category: 'Drinks',
-  ),
-  Recipe(
-    title: 'Healthy Bowl',
-    subtitle: 'Nutritious healthy meal',
-    imageUrl:
-        'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800',
-    description:
-        'Healthy bowl includes vegetables, grains and protein.',
-    category: 'Healthy',
+    description: 'Fresh orange juice.',
+    price: 2.75,
   ),
 ];
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'Restaurant App',
       debugShowCheckedModeBanner: false,
-      title: 'Yummy App',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.orange),
         useMaterial3: true,
       ),
-      home: const HomeScreen(),
+      initialRoute: '/',
+      onGenerateRoute: (settings) {
+        if (settings.name == '/') {
+          return MaterialPageRoute(
+          builder: (context) => RestaurantPage(),
+         );
+        }
+
+        if (settings.name == '/orders') {
+          final orders = settings.arguments as List<String>;
+            return MaterialPageRoute(
+          builder: (context) => OrdersPage(orders: orders),
+          );
+        }
+
+        if (settings.name == '/checkout') {
+          final cart = settings.arguments as List<FoodItem>;
+            return MaterialPageRoute(
+            builder: (context) => CheckoutPage(cart: cart),
+          );
+        }
+
+        if (settings.name == '/details') {
+          final item = settings.arguments as FoodItem;
+            return MaterialPageRoute(
+            builder: (context) => DetailsPage(
+            item: item,
+            ),
+          );
+        }
+
+        return MaterialPageRoute(
+          builder: (context) => RestaurantPage(),
+        );
+      },
     );
   }
 }
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
-
+class RestaurantPage extends StatefulWidget {
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<RestaurantPage> createState() => _RestaurantPageState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  String selectedCategory = 'All';
-  String searchText = '';
+class _RestaurantPageState extends State<RestaurantPage> {
+  List<FoodItem> cart = [];
+  List<String> orders = [];
 
-  List<Recipe> get filteredRecipes {
-    return recipes.where((recipe) {
-      final byCategory = selectedCategory == 'All' ||
-          recipe.category == selectedCategory;
+  void openCheckout() async {
+  if (cart.isEmpty) return;
 
-      final text = searchText.toLowerCase();
-      final bySearch = recipe.title.toLowerCase().contains(text) ||
-          recipe.subtitle.toLowerCase().contains(text) ||
-          recipe.category.toLowerCase().contains(text);
+  final result = await Navigator.pushNamed(
+    context,
+    '/checkout',
+    arguments: cart,
+  );
 
-      return byCategory && bySearch;
-    }).toList();
+  if (result != null) {
+    setState(() {
+      orders.add(result as String);
+      cart.clear();
+    });
+  }
+}
+
+  void openOrdersPage() {
+  Navigator.pushNamed(
+    context,
+    '/orders',
+    arguments: orders,
+  );
+}
+
+  int getGridCount(BuildContext context) {
+    double width = MediaQuery.of(context).size.width;
+    if (width > 1100) return 4;
+    if (width > 700) return 3;
+    return 2;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Yummy App'),
-        centerTitle: true,
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 900),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Text(
-                'Find Your Favorite Food',
-                style: Theme.of(context).textTheme.headlineMedium,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            expandedHeight: 260,
+            pinned: true,
+            title: Text('My Restaurant'),
+            actions: [
+              IconButton(
+                onPressed: openOrdersPage,
+                icon: Icon(Icons.receipt_long),
               ),
-              const SizedBox(height: 8),
-              TextField(
-                onChanged: (value) => setState(() => searchText = value),
-                decoration: InputDecoration(
-                  hintText: 'Search recipes...',
-                  prefixIcon: const Icon(Icons.search),
-                  filled: true,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide.none,
+              Stack(
+                children: [
+                  IconButton(
+                    onPressed: openCheckout,
+                    icon: Icon(Icons.shopping_cart),
                   ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                'Categories',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 110,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: categories.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 12),
-                  itemBuilder: (context, index) {
-                    final category = categories[index];
-                    final isSelected = selectedCategory == category.name;
-
-                    return Material(
-                      color: isSelected
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(18),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
-                        onTap: () {
-                          setState(() => selectedCategory = category.name);
-                        },
-                        child: SizedBox(
-                          width: 120,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                category.icon,
-                                size: 32,
-                                color: isSelected ? Colors.white : Colors.black87,
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                category.name,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color:
-                                      isSelected ? Colors.white : Colors.black87,
-                                ),
-                              ),
-                            ],
-                          ),
+                  if (cart.isNotEmpty)
+                    Positioned(
+                      right: 8,
+                      top: 6,
+                      child: CircleAvatar(
+                        radius: 9,
+                        backgroundColor: Colors.red,
+                        child: Text(
+                          '${cart.length}',
+                          style: TextStyle(fontSize: 11, color: Colors.white),
                         ),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                ],
               ),
-              const SizedBox(height: 28),
-              Text(
-                'Popular Recipes (${filteredRecipes.length})',
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+            ],
+            flexibleSpace: FlexibleSpaceBar(
+              background: Image.network(
+                'https://images.unsplash.com/photo-1552566626-52f8b828add9?w=1200',
+                fit: BoxFit.cover,
               ),
-              const SizedBox(height: 12),
-              if (filteredRecipes.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 40),
-                  child: Center(
-                    child: Text(
-                      'No recipes found',
+            ),
+          ),
+
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Restaurant Info',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 8),
+                  Text('Address: 21 Main Street'),
+                  Text('Rating: 4.8'),
+                  Text('Cuisine: Fast Food & Healthy Food'),
+                  SizedBox(height: 20),
+                  Text(
+                    'Menu',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          SliverPadding(
+            padding: EdgeInsets.all(16),
+            sliver: SliverGrid(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final item = menuItems[index];
+                  return InkWell(
+                    onTap: () {
+                     Navigator.pushNamed(
+                      context,
+                      '/details',
+                      arguments: item,
+                     ).then((value) {
+                     setState(() {});
+                     });
+                    },
+                    child: Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Image.network(
+                              item.image,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.all(10),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.name,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 18,
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(item.subtitle),
+                                SizedBox(height: 4),
+                                Text('\$${item.price.toStringAsFixed(2)}'),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+                childCount: menuItems.length,
+              ),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: getGridCount(context),
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 0.78,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class DetailsPage extends StatelessWidget {
+  final FoodItem item;
+
+  DetailsPage({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(item.name),
+      ),
+      body: Center(
+        child: Container(
+          width: 900,
+          child: ListView(
+            children: [
+              Image.network(
+                item.image,
+                height: 300,
+                width: double.infinity,
+                fit: BoxFit.cover,
+              ),
+              Padding(
+                padding: EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.name,
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      item.subtitle,
+                      style: TextStyle(fontSize: 20),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      '\$${item.price.toStringAsFixed(2)}',
+                      style: TextStyle(
+                        color: Colors.orange,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
+                    SizedBox(height: 20),
+                    Text(
+                      item.description,
                       style: TextStyle(fontSize: 18),
                     ),
-                  ),
-                ),
-              ...filteredRecipes.map(
-                (recipe) => RecipeCard(
-                  recipe: recipe,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => RecipeDetailScreen(recipe: recipe),
-                      ),
-                    );
-                  },
+                    SizedBox(height: 24),
+                    ElevatedButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      child: Text('Back'),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -266,41 +368,97 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class RecipeCard extends StatelessWidget {
-  final Recipe recipe;
-  final VoidCallback onTap;
+class CheckoutPage extends StatefulWidget {
+  final List<FoodItem> cart;
 
-  const RecipeCard({
-    super.key,
-    required this.recipe,
-    required this.onTap,
-  });
+  CheckoutPage({required this.cart});
+
+  @override
+  State<CheckoutPage> createState() => _CheckoutPageState();
+}
+
+class _CheckoutPageState extends State<CheckoutPage> {
+  TextEditingController nameController = TextEditingController();
+  String orderType = 'Delivery';
+
+  double get total {
+    double sum = 0;
+    for (var item in widget.cart) {
+      sum += item.price;
+    }
+    return sum;
+  }
+
+  void submitOrder() {
+    if (nameController.text.isEmpty) return;
+
+    String orderText =
+        '${nameController.text} - $orderType - ${widget.cart.length} items - \$${total.toStringAsFixed(2)}';
+
+    Navigator.pop(context, orderText);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Checkout'),
+      ),
+      body: Padding(
+        padding: EdgeInsets.all(16),
+        child: ListView(
           children: [
-            Image.network(
-              recipe.imageUrl,
-              height: 220,
-              width: double.infinity,
-              fit: BoxFit.cover,
+            Text(
+              'Your Order',
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
             ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.restaurant),
-                title: Text(recipe.title),
-                subtitle: Text('${recipe.subtitle}\n${recipe.category}'),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 18),
+            SizedBox(height: 16),
+
+            ...widget.cart.map((item) {
+              return ListTile(
+                leading: Icon(Icons.fastfood),
+                title: Text(item.name),
+                subtitle: Text('\$${item.price.toStringAsFixed(2)}'),
+              );
+            }).toList(),
+
+            Divider(),
+            SizedBox(height: 10),
+            Text('Total: \$${total.toStringAsFixed(2)}'),
+            SizedBox(height: 20),
+
+            TextField(
+              controller: nameController,
+              decoration: InputDecoration(
+                labelText: 'Your Name',
+                border: OutlineInputBorder(),
               ),
+            ),
+            SizedBox(height: 20),
+
+            DropdownButtonFormField<String>(
+              value: orderType,
+              items: ['Delivery', 'Pick-Up'].map((value) {
+                return DropdownMenuItem(
+                  value: value,
+                  child: Text(value),
+                );
+              }).toList(),
+              onChanged: (value) {
+                setState(() {
+                  orderType = value!;
+                });
+              },
+              decoration: InputDecoration(
+                labelText: 'Order Type',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            SizedBox(height: 30),
+
+            ElevatedButton(
+              onPressed: submitOrder,
+              child: Text('Submit Order'),
             ),
           ],
         ),
@@ -309,107 +467,37 @@ class RecipeCard extends StatelessWidget {
   }
 }
 
-class RecipeDetailScreen extends StatefulWidget {
-  final Recipe recipe;
+class OrdersPage extends StatelessWidget {
+  final List<String> orders;
 
-  const RecipeDetailScreen({super.key, required this.recipe});
-
-  @override
-  State<RecipeDetailScreen> createState() => _RecipeDetailScreenState();
-}
-
-class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
-  bool isFavorite = false;
+  OrdersPage({required this.orders});
 
   @override
   Widget build(BuildContext context) {
-    final recipe = widget.recipe;
-
     return Scaffold(
       appBar: AppBar(
-        title: Text(recipe.title),
-        actions: [
-          IconButton(
-            onPressed: () {
-              setState(() => isFavorite = !isFavorite);
-            },
-            icon: Icon(
-              isFavorite ? Icons.favorite : Icons.favorite_border,
+        title: Text('Orders'),
+      ),
+      body: orders.isEmpty
+          ? Center(
+              child: Text(
+                'No orders yet',
+                style: TextStyle(fontSize: 20),
+              ),
+            )
+          : ListView.builder(
+              itemCount: orders.length,
+              itemBuilder: (context, index) {
+                return Card(
+                  margin: EdgeInsets.all(10),
+                  child: ListTile(
+                    leading: Icon(Icons.receipt),
+                    title: Text('Order ${index + 1}'),
+                    subtitle: Text(orders[index]),
+                  ),
+                );
+              },
             ),
-          ),
-        ],
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 900),
-          child: ListView(
-            children: [
-              Image.network(
-                recipe.imageUrl,
-                height: 300,
-                width: double.infinity,
-                fit: BoxFit.cover,
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      recipe.title,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      recipe.subtitle,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      recipe.category,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      recipe.description,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                    const SizedBox(height: 24),
-                    const Text(
-                      'Ingredients',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    const Text('• Main ingredient'),
-                    const Text('• Fresh vegetables'),
-                    const Text('• Sauce'),
-                    const Text('• Cheese or spices'),
-                    const SizedBox(height: 24),
-                    const Text(
-                      'Steps',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    const Text('1. Prepare the ingredients.'),
-                    const Text('2. Cook the dish carefully.'),
-                    const Text('3. Add seasoning and sauce.'),
-                    const Text('4. Serve and enjoy your meal.'),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
